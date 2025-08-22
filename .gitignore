@@ -1,0 +1,40 @@
+# Byte-code compilado do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Arquivos de distribuição / pacotes
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+bin/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+
+# Arquivos de log
+logs/
+*.log
+
+# Arquivos de ambiente virtual
+venv/
+env/
+.venv/
+.env
+
+# Arquivos do Pytest
+.pytest_cache/
+.coverage
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos de IDEs
+.idea/
+.vscode/
+*.swp

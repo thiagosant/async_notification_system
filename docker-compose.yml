@@ -1,0 +1,47 @@
+services:
+  # Serviço do RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3.13.7-management
+    container_name: rabbitmq_server
+    hostname: rabbitmq
+    ports:
+      # Porta para a aplicação se conectar
+      - "5672:5672"
+      # Porta para a interface de gerenciamento web
+      - "15672:15672"
+    environment:
+      # Credenciais padrão (use variáveis de ambiente em produção)
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      # Persiste os dados do RabbitMQ para que não se percam ao reiniciar o container
+      - rabbitmq_data:/var/lib/rabbitmq/
+    healthcheck:
+      # Comando para verificar se o RabbitMQ está pronto
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Serviço da sua aplicação FastAPI
+  app:
+    build: .
+    container_name: notification_api
+    ports:
+      - "9000:9000"
+    volumes:
+      # Monta o código da aplicação no container para live-reload durante o desenvolvimento
+      - ./app:/app/app
+      # Monta o diretório de logs para que eles persistam no host
+      - ./logs:/app/logs
+    environment:
+      # Passa a URL de conexão do RabbitMQ para a aplicação
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq/
+    depends_on:
+      rabbitmq:
+        # Espera o healthcheck do RabbitMQ passar antes de iniciar este serviço
+        condition: service_healthy
+
+volumes:
+  # Define o volume para persistência dos dados do RabbitMQ
+  rabbitmq_data:
